@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# checks/functional.sh — CREATES test resources in TEST_NS (doc 6c, 6e, 7a, 7c).
+# checks/functional.sh - CREATES test resources in TEST_NS (doc 6c, 6e, 7a, 7c).
 #
-#   F01–F02  Filesystem PVC + pod: bind, mount, 64 MiB write/read checksum
-#   F03–F05  RWX Block PVC attached to a pod on every VM node at once;
+#   F01-F02  Filesystem PVC + pod: bind, mount, 64 MiB write/read checksum
+#   F03-F05  RWX Block PVC attached to a pod on every VM node at once;
 #            each node's device must be a healthy multipath map, same LUN everywhere
 #   F06      Blank DataVolume (the CDI path VM disks use)
 #   F99      Delete the test namespace (unless --keep)
@@ -116,7 +116,7 @@ EOF
 # Tests
 # ---------------------------------------------------------------------------
 
-# F01, F02 — doc 6c, 6e
+# F01, F02 - doc 6c, 6e
 test_filesystem_volume() {
     local ns=$TEST_NS
 
@@ -142,7 +142,7 @@ test_filesystem_volume() {
     fi
 }
 
-# F03, F04, F05 — doc 6c, 6e, 7c
+# F03, F04, F05 - doc 6c, 6e, 7c
 test_shared_block_volume_on_every_node() {
     local ns=$TEST_NS
     local node nodes_tested=() wwids=""
@@ -180,7 +180,7 @@ test_shared_block_volume_on_every_node() {
         wwids="$wwids $LAST_WWID"
     done
 
-    # F05 — every node should see the same LUN
+    # F05 - every node should see the same LUN
     local distinct
     distinct=$(printf '%s\n' $wwids | sort -u)
     if [ "$(count_lines "$distinct")" -eq 1 ]; then
@@ -190,7 +190,7 @@ test_shared_block_volume_on_every_node() {
     fi
 }
 
-# F06 — doc 7a
+# F06 - doc 7a
 test_blank_datavolume() {
     local ns=$TEST_NS
 

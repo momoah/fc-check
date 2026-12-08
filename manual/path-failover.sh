@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# path-failover.sh — GUIDED manual test for check M01 (doc 5d).
+# path-failover.sh - GUIDED manual test for check M01 (doc 5d).
 #
 # Offlines ONE path of ONE multipath map on ONE node, proves I/O continues on the
 # remaining path, restores the path, and proves it comes back.
@@ -68,7 +68,7 @@ path_is_down()    { map_paths | awk -v d="$1" '$2 == d && ($3 == "failed" || $4 
 healthy_count()   { map_paths | awk '$3 == "active" && $4 == "ready" && $5 == "running"' | grep -c .; }
 all_paths_healthy() { [ "$(healthy_count)" -eq "$TOTAL_PATHS" ]; }
 
-# wait_for SECONDS CONDITION [ARGS]  — checks every 5s; sets TOOK
+# wait_for SECONDS CONDITION [ARGS]  - checks every 5s; sets TOOK
 wait_for() {
     local limit=$1; shift
     local started=$SECONDS

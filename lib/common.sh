@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib/common.sh — small helpers used by every phase.
+# lib/common.sh - small helpers used by every phase.
 #
 #   Recording results ......... pass / warn / fail / info / manual
 #   Comparing to baseline ..... compare_to_baseline

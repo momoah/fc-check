@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib/openshift.sh — small, named OpenShift queries so the checks read in plain words.
+# lib/openshift.sh - small, named OpenShift queries so the checks read in plain words.
 
 
 # ---------------------------------------------------------------------------

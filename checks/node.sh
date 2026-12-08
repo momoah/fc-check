@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# checks/node.sh — host-level checks on every VM node (doc 2b, 2d, 2e, 5a–5e).
+# checks/node.sh - host-level checks on every VM node (doc 2b, 2d, 2e, 5a-5e).
 #
 # How it works:
 #   1. lib/node-probe.sh is run on each node through `oc debug` (read-only).
@@ -63,14 +63,14 @@ save_raw_evidence() {
 # Individual node checks.  Each takes: NODE PROBE_FILE
 # ---------------------------------------------------------------------------
 
-# N01, N02 — doc 2d
+# N01, N02 - doc 2d
 check_os_versions() {
     local node=$1 file=$2
     compare_to_baseline N01 "$node" "kernel" "$(probe_value "$file" kernel)"     "$EXPECT_KERNEL"
     compare_to_baseline N02 "$node" "rhcos"  "$(probe_value "$file" os_version)" "$EXPECT_OS_VERSION"
 }
 
-# N03, N04 — doc 2b
+# N03, N04 - doc 2b
 check_lpfc_driver() {
     local node=$1 file=$2
 
@@ -83,7 +83,7 @@ check_lpfc_driver() {
     compare_to_baseline N04 "$node" "lpfc version" "$(probe_value "$file" lpfc_version)" "$EXPECT_LPFC_VERSION"
 }
 
-# N05 — doc 2b, 5a
+# N05 - doc 2b, 5a
 check_hba_present() {
     local node=$1 file=$2
     local count
@@ -99,7 +99,7 @@ check_hba_present() {
     fi
 }
 
-# N06, N07 — doc 2b, 5a   (one result per FC port)
+# N06, N07 - doc 2b, 5a   (one result per FC port)
 check_hba_ports() {
     local node=$1 file=$2
     local host driver firmware model state wwpn speed
@@ -130,7 +130,7 @@ check_hba_ports() {
     done < <(probe_lines "$file" H)
 }
 
-# N08 — doc 2e, 5c
+# N08 - doc 2e, 5c
 check_multipathd_service() {
     local node=$1 file=$2
     local enabled active
@@ -144,7 +144,7 @@ check_multipathd_service() {
     fi
 }
 
-# N09 — doc 2e, 5e
+# N09 - doc 2e, 5e
 check_multipath_conf() {
     local node=$1 file=$2
     local hash
@@ -161,7 +161,7 @@ check_multipath_conf() {
     fi
 }
 
-# N10 — doc 5b, 5c, 5d
+# N10 - doc 5b, 5c, 5d
 check_hitachi_paths() {
     local node=$1 file=$2
     local map total healthy
@@ -183,7 +183,7 @@ check_hitachi_paths() {
     fi
 }
 
-# N11 — doc 5d
+# N11 - doc 5d
 check_no_offline_devices() {
     local node=$1 file=$2
     local offline
@@ -194,6 +194,13 @@ check_no_offline_devices() {
     else
         fail N11 "$node" "SCSI devices offline: $offline"
     fi
+}
+
+# Records an HBA port that should get a LIP (forced fabric re-login), for the report's
+# "Run a LIP" table. One line per node/port: NODE<TAB>hostN<TAB>reason
+note_lip_candidate() {
+    local node=$1 host=$2 reason=$3
+    printf '%s\t%s\t%s\n' "$node" "$host" "$reason" >> "$OUT/evidence/lip-candidates.tsv"
 }
 
 # True if a baseline timeout is set and the port's value differs from it.
@@ -208,7 +215,7 @@ timeouts_differ_from_baseline() {
     return 1
 }
 
-# N12 — doc 2e
+# N12 - doc 2e
 #   multipathd applies the timeouts only to ports that carry LUNs it manages,
 #   so a port with no LUNs on this node keeps driver defaults: INFO, not WARN.
 #   (Probes saved before this change have no LUN count: timeouts are checked as before.)
@@ -221,7 +228,10 @@ check_target_ports() {
         count=$((count + 1))
 
         if [ "$state" != "Online" ]; then
-            fail N12 "$node/$rport" "target port state is $state"
+            local lip_host
+            lip_host="host$(echo "$rport" | sed -E 's/^rport-([0-9]+):.*/\1/')"
+            fail N12 "$node/$rport" "target port state is $state - run a LIP on $lip_host, then re-check (see report section 'Run a LIP')"
+            note_lip_candidate "$node" "$lip_host" "array port $wwpn is $state"
             problems=$((problems + 1))
         elif [ "$luns" = "0" ]; then
             info N12 "$node/$rport" "no LUNs behind this port on this node (timeouts $dev_loss / $fast_io not applied, normal)"
@@ -252,9 +262,9 @@ check_kernel_log() {
 }
 
 # ---------------------------------------------------------------------------
-# N15 — local NVMe disk health (nvme smart-log)
+# N15 - local NVMe disk health (nvme smart-log)
 #
-#   critical_warning ≠ 0      FAIL   the drive itself reports a failure condition
+#   critical_warning != 0      FAIL   the drive itself reports a failure condition
 #   media_errors > 0          WARN   unrecoverable data integrity errors recorded
 #   SMART log unreadable      WARN
 # Wear and spare values are collected into evidence/local-nvme.tsv but not judged.
@@ -351,7 +361,7 @@ save_local_nvme_inventory() {
     done
 }
 
-# N14 — doc 5b (information only: LUN counts differ per node by design)
+# N14 - doc 5b (information only: LUN counts differ per node by design)
 report_lun_counts() {
     local node=$1 file=$2
     local maps uptime_hours
@@ -396,14 +406,15 @@ check_firmware_consistency() {
     fi
 }
 
-# X07 — every node must see the same array target ports (zoning).
+# X07 - every node must see the same array target ports (zoning).
 # A node missing a port can't use any volume the array presents on that port.
-# For each missing port it names the zone to add: this node's HBA port ↔ that array port.
+# For each missing port it names the HBA port to LIP first, and the zone to check if a LIP
+# doesn't bring the port back: this node's HBA port <-> that array port.
 #
 # Which HBA port belongs in the zone is worked out by fabric: on a node that does see
 # the array port, note the fabric (fc_host fabric_name) of the HBA port that sees it,
 # then pick this node's HBA port on the same fabric. If fabric names aren't available,
-# fall back to the same host number (e.g. host14 ↔ host14).
+# fall back to the same host number (e.g. host14 <-> host14).
 
 # All "node host array_wwpn" triples from R lines (host number taken from rport-14:0-5).
 array_port_table() {
@@ -465,10 +476,11 @@ check_array_ports_consistent() {
                 fabric="unknown, matched by host number"
             fi
 
-            fail X07 "$node" "missing zone: $node ${my_host:-?} ${my_wwpn:-?} <-> array $port (fabric $fabric; seen by $seen_node $seen_host)"
+            fail X07 "$node" "cannot see array port $port via ${my_host:-?} (${my_wwpn:-?}); $seen_node sees it via $seen_host (fabric $fabric). Run a LIP on ${my_host:-?} first; if still missing, ask the SAN team for zone ${my_wwpn:-?} <-> $port"
+            note_lip_candidate "$node" "${my_host:-?}" "cannot see array port $port"
             zone_list="$zone_list ${my_host:-?}:${my_wwpn:-?}<->$port"
         done
-        echo "$node$zone_list" >> "$OUT/evidence/missing-zones.txt"
+        echo "$node$zone_list" >> "$OUT/evidence/missing-array-ports.txt"
     done
 
     [ -n "$without_data" ] && info X07 all-nodes "no array port WWPNs for:$without_data"
@@ -517,13 +529,13 @@ check_all_node_probes() {
     local dir=$1
     local file node
 
-    rm -f "$OUT/evidence/missing-zones.txt"
+    rm -f "$OUT/evidence/missing-array-ports.txt" "$OUT/evidence/lip-candidates.tsv"
 
     for file in "$dir"/*.probe; do
         [ -e "$file" ] || continue
         node=$(basename "$file" .probe)
 
-        # N00 — did the probe run at all?
+        # N00 - did the probe run at all?
         if ! grep -q '^K probe_version' "$file"; then
             fail N00 "$node" "probe did not run: $(head -c 300 "$dir/$node.err" 2>/dev/null)"
             continue

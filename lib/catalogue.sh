@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib/catalogue.sh — every check, in one list.  Shown by `hc.sh --list`.
+# lib/catalogue.sh - every check, in one list.  Shown by `hc.sh --list`.
 #
 # Format:  ID | phase | doc ref | what it checks
 
@@ -16,7 +16,7 @@ CHECK_CATALOGUE=(
   "N09|node|2e,5e|/etc/multipath.conf matches approved hash"
   "N10|node|5b,5c,5d|Every Hitachi map has all paths active/ready/running"
   "N11|node|5d|No SCSI devices left offline"
-  "N12|node|2e|FC target ports Online, timeouts as configured"
+  "N12|node|2e|FC target ports Online (LIP if not), timeouts as configured"
   "N13|node|-|No storage errors in kernel log since boot"
   "N14|node|5b|LUN / map / wwids counts (information only)"
   "N15|node|-|Local NVMe health: critical_warning 0, no media errors (nvme smart-log)"
@@ -26,7 +26,7 @@ CHECK_CATALOGUE=(
   "X04|node|2b|One firmware/model combination across all ports"
   "X05|node|5e|multipath.conf identical on all nodes"
   "X06|node|5e|Effective multipath config identical on all nodes"
-  "X07|node|5a,5e|Every node sees the same array target ports (zoning)"
+  "X07|node|5a,5e|Every node sees the same array target ports (LIP first, then zoning)"
   "C00|cluster|2d|OpenShift version matches baseline"
   "C01|cluster|6a|HSPC operator CSV Succeeded, version matches"
   "C02|cluster|6a|No unapproved InstallPlans pending"

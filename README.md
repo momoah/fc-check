@@ -23,7 +23,7 @@ Needs: `oc`, `jq`, bash. Settings live in `baseline.env`.
   it, and checks the disk paths on both nodes.
 - **manual**: path failover and guest-side checks, using the helper scripts in `manual/`.
 
-`./hc.sh --list` shows every check with its ID. `CHECKS.md` explains each check: what, why, and the commands used. `RUNBOOK.md` is the shortest full run. `TROUBLESHOOTING-*.md` covers known problems and fixes.
+`./hc.sh --list` shows every check with its ID. `CHECKS.md` explains each check: what, why, and the commands used. `RUNBOOK.md` is the shortest full run. `TROUBLESHOOTING-*.md` covers known problems and fixes. New to Fibre Channel? Start with `FC-SAN-PRIMER.md`.
 
 
 ## Usage
@@ -38,19 +38,19 @@ Log in first, then run from the `fc-csi-hc` folder.
 
 Options:
 
-- `--phases LIST` — any of `node,cluster,functional,vm` (default `node,cluster`)
-- `--nodes "n1 n2"` — only these nodes (quick test runs)
-- `--out DIR` — where to write the report (default `reports/<cluster>-<date-time>`)
-- `--keep` — leave test resources in place afterwards
-- `--pause` — stop before the VM migration so you can watch inside the guest
-- `--baseline FILE` — use a different settings file
-- `--list` — list all checks
+- `--phases LIST` - any of `node,cluster,functional,vm` (default `node,cluster`)
+- `--nodes "n1 n2"` - only these nodes (quick test runs)
+- `--out DIR` - where to write the report (default `reports/<cluster>-<date-time>`)
+- `--keep` - leave test resources in place afterwards
+- `--pause` - stop before the VM migration so you can watch inside the guest
+- `--baseline FILE` - use a different settings file
+- `--list` - list all checks
 
 Other modes:
 
-- `./hc.sh --phases node-eval --out DIR` — re-score saved node results after editing `baseline.env` (no cluster access)
-- `./hc.sh --report-only --out DIR` — rebuild the report, e.g. after recording manual checks
-- `./hc.sh --fleet DIR` — one summary across several cluster reports in DIR
+- `./hc.sh --phases node-eval --out DIR` - re-score saved node results after editing `baseline.env` (no cluster access)
+- `./hc.sh --report-only --out DIR` - rebuild the report, e.g. after recording manual checks
+- `./hc.sh --fleet DIR` - one summary across several cluster reports in DIR
 
 
 ## Manual checks
@@ -78,9 +78,9 @@ migration.
 
 `reports/<cluster>-<date-time>/`
 
-- `report.md` — overall result, then: Action required (FAILs), Needs attention, Observations (usually benign), manual checks, all results
-- `results.tsv` — every result as one line (opens in a spreadsheet)
-- `evidence/` — raw command output and logs, plus `baseline.env`: a copy of the expected values used for that run
+- `report.md` - overall result, then: Action required (FAILs), Needs attention, Observations (usually benign), manual checks, all results
+- `results.tsv` - every result as one line (opens in a spreadsheet)
+- `evidence/` - raw command output and logs, plus `baseline.env`: a copy of the expected values used for that run
 
 `baseline.env` is the single source of truth for expected values. Each report also lists the values it was checked against (section 6), so old reports stay readable after the baseline changes.
 

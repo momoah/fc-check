@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# checks/cluster.sh — read-only OpenShift API checks (doc 6a, 6b, 6c, 6d, 7 prerequisites).
+# checks/cluster.sh - read-only OpenShift API checks (doc 6a, 6b, 6c, 6d, 7 prerequisites).
 # Nothing here creates or changes anything (except C18 must-gather, only if MUSTGATHER_IMAGE is set).
 
 
-# C00 — doc 2d
+# C00 - doc 2d
 check_openshift_version() {
     local version
     version=$(oc get clusterversion version -o jsonpath='{.status.desired.version}')
     compare_to_baseline C00 cluster "OpenShift" "$version" "$EXPECT_OCP"
 }
 
-# C01 — doc 6a
+# C01 - doc 6a
 check_hspc_operator() {
     local csv_list name version phase
 
@@ -37,7 +37,7 @@ check_hspc_operator() {
     done <<< "$csv_list"
 }
 
-# C02 — doc 6a
+# C02 - doc 6a
 check_pending_installplans() {
     local pending
     pending=$(oc get installplan -n "$CSI_NS" -o json 2>/dev/null | jq -r '
@@ -51,7 +51,7 @@ check_pending_installplans() {
     fi
 }
 
-# C03 — doc 6a, 6d
+# C03 - doc 6a, 6d
 check_hspc_pods() {
     local pod phase node not_ready restarts
 
@@ -75,7 +75,7 @@ check_hspc_pods() {
     done
 }
 
-# C04 — doc 6a
+# C04 - doc 6a
 check_hspc_daemonsets() {
     local name desired ready updated
 
@@ -92,7 +92,7 @@ check_hspc_daemonsets() {
     done
 }
 
-# C05 — doc 6a
+# C05 - doc 6a
 check_hspc_deployments() {
     local name wanted available
 
@@ -108,7 +108,7 @@ check_hspc_deployments() {
     done
 }
 
-# C06, C07 — doc 6a
+# C06, C07 - doc 6a
 check_csi_driver_registered() {
     local node missing=""
 
@@ -131,7 +131,7 @@ check_csi_driver_registered() {
     fi
 }
 
-# C08, C09 — doc 6b, 7d
+# C08, C09 - doc 6b, 7d
 check_storage_classes() {
     local storage_classes sc
 
@@ -142,13 +142,13 @@ check_storage_classes() {
     fi
 
     for sc in $storage_classes; do
-        # C08 — settings, for the record
+        # C08 - settings, for the record
         info C08 "sc/$sc" "$(oc get sc "$sc" -o json | jq -r '
             "reclaim=\(.reclaimPolicy), binding=\(.volumeBindingMode), expansion=\(.allowVolumeExpansion // false), " +
             "default=\(.metadata.annotations["storageclass.kubernetes.io/is-default-class"] // "false"), " +
             "virt-default=\(.metadata.annotations["storageclass.kubevirt.io/is-default-virt-class"] // "false")"')"
 
-        # C09 — live migration needs RWX; VM disks should be Block
+        # C09 - live migration needs RWX; VM disks should be Block
         if storageprofile_offers_rwx_block "$sc"; then
             pass C09 "storageprofile/$sc" "offers RWX + Block (VM disks can live-migrate)"
         elif [ "$sc" = "$VM_STORAGE_CLASS" ]; then
@@ -169,7 +169,7 @@ storageprofile_offers_rwx_block() {
         | select((.accessModes | index("ReadWriteMany")) and .volumeMode == "Block")' >/dev/null
 }
 
-# C10 — doc 6b
+# C10 - doc 6b
 check_snapshot_class() {
     local classes
     classes=$(oc get volumesnapshotclass -o json 2>/dev/null | jq -r --arg driver "$CSI_DRIVER" '
@@ -182,7 +182,7 @@ check_snapshot_class() {
     fi
 }
 
-# C11 — doc 6c
+# C11 - doc 6c
 check_pvcs_bound() {
     local sc_list not_bound total
     sc_list=$(list_hitachi_storage_classes | jq -R . | jq -s .)     # as a JSON array
@@ -203,7 +203,7 @@ check_pvcs_bound() {
     fi
 }
 
-# C12 — doc 6c
+# C12 - doc 6c
 check_pvs_healthy() {
     local problems
     problems=$(oc get pv -o json | jq -r --arg driver "$CSI_DRIVER" '
@@ -219,7 +219,7 @@ check_pvs_healthy() {
     fi
 }
 
-# C13 — doc 6c
+# C13 - doc 6c
 #   Attach/detach error with the PV still present  -> FAIL (real problem)
 #   Error because the PV no longer exists          -> WARN (orphaned VolumeAttachment to clean up)
 check_volume_attachments() {
@@ -249,7 +249,7 @@ check_volume_attachments() {
     fi
 }
 
-# C14 — doc 6a
+# C14 - doc 6a
 check_hspc_events() {
     local events_file="$OUT/evidence/cluster/events-$CSI_NS.txt"
     local warnings
@@ -264,7 +264,7 @@ check_hspc_events() {
     fi
 }
 
-# C15 — doc 6d   (logs saved for every pod and every container)
+# C15 - doc 6d   (logs saved for every pod and every container)
 check_hspc_logs() {
     local log_dir="$OUT/evidence/cluster/logs"
     local pod container log_file errors total=0
@@ -289,7 +289,7 @@ check_hspc_logs() {
     fi
 }
 
-# C16 — doc 7a, 7d
+# C16 - doc 7a, 7d
 check_vm_eviction_strategy() {
     local cluster_default not_live_migrate
 
@@ -310,7 +310,7 @@ check_vm_eviction_strategy() {
     fi
 }
 
-# C17 — doc 7d
+# C17 - doc 7d
 check_vms_live_migratable() {
     local not_migratable
     not_migratable=$(oc get vmi -A -o json 2>/dev/null | jq -r '
@@ -325,7 +325,7 @@ check_vms_live_migratable() {
     fi
 }
 
-# C18 — doc 6d (optional)
+# C18 - doc 6d (optional)
 collect_must_gather() {
     local dir="$OUT/evidence/cluster"
 

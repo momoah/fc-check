@@ -1,5 +1,5 @@
 #!/bin/bash
-# node-probe.sh — READ-ONLY collector. Runs on an RHCOS node via:
+# node-probe.sh - READ-ONLY collector. Runs on an RHCOS node via:
 #   oc debug node/<node> -- chroot /host bash -c "$(cat node-probe.sh)"
 # Output is line-oriented so the evaluator can parse it with awk:
 #   K <key> <value>                         scalar facts

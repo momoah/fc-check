@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# record.sh — record the outcome of a manual check so it appears in report.md.
+# record.sh - record the outcome of a manual check so it appears in report.md.
 #   manual/record.sh --out <report dir> M02 PASS "serial hc-rootdisk visible before and after, vda"
 #   manual/record.sh --out <report dir> M04 WARN "Hitachi recommendation still outstanding (case 0123)"
 # Then: hc.sh --report-only --out <report dir>

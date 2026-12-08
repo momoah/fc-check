@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lib/multipath.sh — prove a volume a pod/VM is using reaches the node through
+# lib/multipath.sh - prove a volume a pod/VM is using reaches the node through
 # a healthy multipath map (used by the functional and vm phases: F04, V03, V06).
 #
 # How:

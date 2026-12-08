@@ -1,4 +1,4 @@
-# Full test run — quick runbook
+# Full test run - quick runbook
 
 Runs every check (automated and manual) against the cluster you are logged into with `oc`.
 Phases run in the order listed: `functional` goes first, so its test LUN is on every node

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# hc.sh — FC HBA / multipath / Hitachi HSPC / OpenShift Virtualization
+# hc.sh - FC HBA / multipath / Hitachi HSPC / OpenShift Virtualization
 #         storage health check.  One cluster per run (current KUBECONFIG).
 #
 # Needs: oc, jq, bash 4+
@@ -13,7 +13,7 @@
 #   node-eval   re-check saved node probes, no cluster access              checks/node.sh
 #
 # A report is always written at the end:  <out>/report.md
-# Exit code: 0 PASS · 1 PASS WITH WARNINGS · 2 FAIL · 3 tool/usage error
+# Exit code: 0 PASS - 1 PASS WITH WARNINGS - 2 FAIL - 3 tool/usage error
 # =============================================================================
 set -o pipefail
 

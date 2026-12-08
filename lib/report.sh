@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# lib/report.sh — turns results-*.tsv into report.md and summary.txt,
+# lib/report.sh - turns results-*.tsv into report.md and summary.txt,
 # and combines summaries from many clusters into fleet-summary.md.
 #
 # Every non-PASS result is sorted by what the reader should do:
 #
 #   1. Action required   every FAIL                                         -> overall FAIL (exit 2)
-#   2. Needs attention   WARN on a check NOT in OBSERVATIONS below          -> overall "PASS — N need attention" (exit 1)
+#   2. Needs attention   WARN on a check NOT in OBSERVATIONS below          -> overall "PASS - N need attention" (exit 1)
 #   3. Observations      WARN on a check in OBSERVATIONS (known-benign)     -> does not change the overall result
 #
 # A FAIL is always "Action required", even on an observation check
@@ -101,7 +101,7 @@ write_report() {
     if [ "$actions" -gt 0 ]; then
         overall="FAIL"; exit_code=2
     elif [ "$attention" -gt 0 ]; then
-        overall="PASS — $attention item(s) need attention"; exit_code=1
+        overall="PASS - $attention item(s) need attention"; exit_code=1
     else
         overall="PASS"; exit_code=0
     fi
@@ -110,7 +110,7 @@ write_report() {
     fi
 
     {
-        echo "# Storage health check — $CLUSTER"
+        echo "# Storage health check - $CLUSTER"
         echo
         echo "Generated $(date -Iseconds). Evidence: \`evidence/\`. All results: \`results.tsv\`."
         echo
@@ -134,6 +134,24 @@ write_report() {
             echo "None."
         fi
         echo
+
+        # LIP recommendations (from N12 / X07)
+        local lip_file="$OUT/evidence/lip-candidates.tsv"
+        if [ -s "$lip_file" ]; then
+            echo "### Run a LIP on these HBA ports"
+            echo
+            echo "These nodes can't see array ports that other nodes can, or an array port isn't Online."
+            echo "A LIP makes the HBA port log back in to the fabric, which usually brings the ports back."
+            echo "Do one HBA port at a time (the other fabric keeps the volumes running), then re-run: ./hc.sh --phases node"
+            echo "If the ports are still missing after a LIP, ask the SAN team to check zoning (see the X07 lines above)."
+            echo
+            echo "| Node | HBA port | Why | Command |"
+            echo "|---|---|---|---|"
+            sort -u "$lip_file" | awk -F'\t' '{ printf "| %s | %s | %s | `oc debug node/%s -- chroot /host bash -c \"echo 1 > /sys/class/fc_host/%s/issue_lip\"` |\n", $1, $2, $3, $1, $2 }'
+            echo
+            echo "Or run san_rta.sh against the node, which issues a LIP where its test pod fails."
+            echo
+        fi
 
         # 2. Needs attention
         echo "## 2. Needs attention"
@@ -244,7 +262,7 @@ write_fleet_summary() {
     local fleet="$root/fleet-summary.md"
 
     {
-        echo "# Fleet storage health check — $(date -Iseconds)"
+        echo "# Fleet storage health check - $(date -Iseconds)"
         echo
         echo "| Cluster | Overall | Action required | Needs attention | Observations | Manual pending | Report |"
         echo "|---|---|---|---|---|---|---|"

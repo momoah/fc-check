@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# checks/vm.sh — CREATES a test VM and live-migrates it once (doc 7a, 7b, 7d).
+# checks/vm.sh - CREATES a test VM and live-migrates it once (doc 7a, 7b, 7d).
 #
 #   V01  VM disk cloned from TEST_VM_DATASOURCE, VM reaches Running
 #   V02  VM is LiveMigratable
@@ -196,7 +196,7 @@ run_vm_phase() {
 
     test_vm_starts || return
 
-    # V03 — disk path health on the source node
+    # V03 - disk path health on the source node
     local source_node source_wwid target_node
     source_node=$(vmi_node)
     check_device_multipath V03 "$source_node" $(vm_disk_device_number "$source_node")
@@ -216,7 +216,7 @@ run_vm_phase() {
     fi
 
     if test_live_migration "$source_node"; then
-        # V06, V07 — disk path health on the target node, same LUN
+        # V06, V07 - disk path health on the target node, same LUN
         target_node=$(vmi_node)
         check_device_multipath V06 "$target_node" $(vm_disk_device_number "$target_node")
 
