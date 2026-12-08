@@ -1,0 +1,19 @@
+# One inventory host per cluster. Nothing is SSH'd to; every task runs locally with that
+# cluster's kubeconfig. Pick phases per cluster: read-only everywhere, functional/vm on select ones.
+all:
+  vars:
+    hc_dir: "{{ playbook_dir }}/.."
+    report_root: "/var/tmp/fc-csi-hc/{{ lookup('pipe', 'date +%Y%m%d') }}"
+  children:
+    clusters:
+      hosts:
+        sandbox:
+          kubeconfig: /home/ops/.kube/sandbox
+          hc_phases: node,cluster,functional,vm
+          hc_baseline: "{{ hc_dir }}/baseline.env"
+        prod-a:
+          kubeconfig: /home/ops/.kube/prod-a
+          hc_phases: node,cluster
+        prod-b:
+          kubeconfig: /home/ops/.kube/prod-b
+          hc_phases: node,cluster,functional

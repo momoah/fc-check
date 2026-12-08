@@ -1,0 +1,53 @@
+---
+# Fleet runner for hc.sh. The checks live in hc.sh so the same thing can be run by hand
+# on one cluster; Ansible only fans out, collects reports and builds the fleet summary.
+#   ansible-playbook -i inventory.yml site.yml               # all clusters
+#   ansible-playbook -i inventory.yml site.yml -l prod-a     # one cluster
+# Control node / AAP execution environment needs: oc, jq, bash.
+
+- name: Storage health check per cluster
+  hosts: clusters
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Run hc.sh against {{ inventory_hostname }}
+      ansible.builtin.command:
+        argv:
+          - "{{ hc_dir }}/hc.sh"
+          - --cluster
+          - "{{ inventory_hostname }}"
+          - --phases
+          - "{{ hc_phases | default('node,cluster') }}"
+          - --baseline
+          - "{{ hc_baseline | default(hc_dir ~ '/baseline.env') }}"
+          - --out
+          - "{{ report_root }}/{{ inventory_hostname }}"
+      environment:
+        KUBECONFIG: "{{ kubeconfig }}"
+      register: hc
+      changed_when: false
+      failed_when: hc.rc >= 3          # 0 PASS, 1 WARN, 2 FAIL are results, not playbook errors
+
+    - name: Show assessment
+      ansible.builtin.debug:
+        msg: "{{ hc.stdout_lines | select('match', '^== ') | list }}"
+
+- name: Fleet summary
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Build fleet-summary.md
+      ansible.builtin.command:
+        argv: ["{{ hc_dir }}/hc.sh", --fleet, "{{ report_root }}"]
+      register: fleet
+      changed_when: false
+
+    - name: Print fleet summary
+      ansible.builtin.debug:
+        msg: "{{ fleet.stdout_lines }}"
+
+    - name: Fail the job if any cluster FAILed (so AAP shows red)
+      ansible.builtin.assert:
+        that: "'**FAIL**' not in fleet.stdout"
+        fail_msg: "One or more clusters failed the storage health check - see {{ report_root }}/fleet-summary.md"
