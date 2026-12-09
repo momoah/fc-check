@@ -24,7 +24,7 @@ echo "K os_version ${VERSION:-unknown}"
 echo "K ocp_version ${OPENSHIFT_VERSION:-unknown}"
 echo "K uptime_s $(cut -d. -f1 /proc/uptime)"
 
-# --- HBA / driver (2b, 5a) -------------------------------------------------
+# --- HBA / driver -------------------------------------------------
 if grep -q '^lpfc ' /proc/modules; then echo "K lpfc_loaded yes"; else echo "K lpfc_loaded no"; fi
 echo "K lpfc_version $(cat /sys/module/lpfc/version 2>/dev/null || echo none)"
 n=0
@@ -47,7 +47,7 @@ for h in /sys/class/fc_host/host*; do
   echo "H $hn ${drv:-?} ${fw:-?} ${model:-?} ${state:-?} ${wwpn:-?} ${speed:-?} ${fabric:-?}"
 done
 
-# --- multipath (2e, 5c, 5e) -------------------------------------------------
+# --- multipath -------------------------------------------------
 echo "K multipathd_enabled $(systemctl is-enabled multipathd 2>&1 | head -1)"
 echo "K multipathd_active $(systemctl is-active multipathd 2>&1 | head -1)"
 if [ -f /etc/multipath.conf ]; then

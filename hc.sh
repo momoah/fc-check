@@ -36,7 +36,7 @@ Usage:
   $0 [options]                     run checks (default phases: node,cluster)
   $0 --report-only --out DIR       rebuild report.md (e.g. after recording manual checks)
   $0 --fleet ROOT_DIR              combine ROOT_DIR/*/summary.txt into fleet-summary.md
-  $0 --list                        list every check with its ID and doc reference
+  $0 --list                        list every check with its ID and description
 
 Options:
   --phases LIST      node,cluster,functional,vm,node-eval

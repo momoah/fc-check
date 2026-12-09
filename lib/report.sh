@@ -198,12 +198,12 @@ write_report() {
         # 4. Manual checks
         echo "## 4. Manual checks"
         echo
-        echo "| Check | Doc ref | Description | Result |"
-        echo "|---|---|---|---|"
+        echo "| Check | Description | Result |"
+        echo "|---|---|---|"
         while IFS='|' read -r id phase doc_ref description; do
             local result
             result=$(manual_result_for "$all_results" "$id")
-            echo "| $id | $doc_ref | $description | ${result:-NOT RUN} |"
+            echo "| $id | $description | ${result:-NOT RUN} |"
         done < <(list_manual_checks)
         echo
 

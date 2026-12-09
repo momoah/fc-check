@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# path-failover.sh - GUIDED manual test for check M01 (doc 5d).
+# path-failover.sh - GUIDED manual test for check M01.
 #
 # Offlines ONE path of ONE multipath map on ONE node, proves I/O continues on the
 # remaining path, restores the path, and proves it comes back.

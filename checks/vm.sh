@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# checks/vm.sh - CREATES a test VM and live-migrates it once (doc 7a, 7b, 7d).
+# checks/vm.sh - CREATES a test VM and live-migrates it once.
 #
 #   V01  VM disk cloned from TEST_VM_DATASOURCE, VM reaches Running
 #   V02  VM is LiveMigratable

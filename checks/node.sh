@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# checks/node.sh - host-level checks on every VM node (doc 2b, 2d, 2e, 5a-5e).
+# checks/node.sh - host-level checks on every VM node.
 #
 # How it works:
 #   1. lib/node-probe.sh is run on each node through `oc debug` (read-only).
@@ -63,14 +63,14 @@ save_raw_evidence() {
 # Individual node checks.  Each takes: NODE PROBE_FILE
 # ---------------------------------------------------------------------------
 
-# N01, N02 - doc 2d
+# N01, N02
 check_os_versions() {
     local node=$1 file=$2
     compare_to_baseline N01 "$node" "kernel" "$(probe_value "$file" kernel)"     "$EXPECT_KERNEL"
     compare_to_baseline N02 "$node" "rhcos"  "$(probe_value "$file" os_version)" "$EXPECT_OS_VERSION"
 }
 
-# N03, N04 - doc 2b
+# N03, N04
 check_lpfc_driver() {
     local node=$1 file=$2
 
@@ -83,7 +83,7 @@ check_lpfc_driver() {
     compare_to_baseline N04 "$node" "lpfc version" "$(probe_value "$file" lpfc_version)" "$EXPECT_LPFC_VERSION"
 }
 
-# N05 - doc 2b, 5a
+# N05
 check_hba_present() {
     local node=$1 file=$2
     local count
@@ -99,7 +99,7 @@ check_hba_present() {
     fi
 }
 
-# N06, N07 - doc 2b, 5a   (one result per FC port)
+# N06, N07   (one result per FC port)
 check_hba_ports() {
     local node=$1 file=$2
     local host driver firmware model state wwpn speed
@@ -130,7 +130,7 @@ check_hba_ports() {
     done < <(probe_lines "$file" H)
 }
 
-# N08 - doc 2e, 5c
+# N08
 check_multipathd_service() {
     local node=$1 file=$2
     local enabled active
@@ -144,7 +144,7 @@ check_multipathd_service() {
     fi
 }
 
-# N09 - doc 2e, 5e
+# N09
 check_multipath_conf() {
     local node=$1 file=$2
     local hash
@@ -161,7 +161,7 @@ check_multipath_conf() {
     fi
 }
 
-# N10 - doc 5b, 5c, 5d
+# N10
 check_hitachi_paths() {
     local node=$1 file=$2
     local map total healthy
@@ -183,7 +183,7 @@ check_hitachi_paths() {
     fi
 }
 
-# N11 - doc 5d
+# N11
 check_no_offline_devices() {
     local node=$1 file=$2
     local offline
@@ -215,7 +215,7 @@ timeouts_differ_from_baseline() {
     return 1
 }
 
-# N12 - doc 2e
+# N12
 #   multipathd applies the timeouts only to ports that carry LUNs it manages,
 #   so a port with no LUNs on this node keeps driver defaults: INFO, not WARN.
 #   (Probes saved before this change have no LUN count: timeouts are checked as before.)
@@ -361,7 +361,7 @@ save_local_nvme_inventory() {
     done
 }
 
-# N14 - doc 5b (information only: LUN counts differ per node by design)
+# N14 (information only: LUN counts differ per node by design)
 report_lun_counts() {
     local node=$1 file=$2
     local maps uptime_hours
@@ -374,7 +374,7 @@ report_lun_counts() {
 
 
 # ---------------------------------------------------------------------------
-# Cross-node consistency (doc 5e)
+# Cross-node consistency
 # ---------------------------------------------------------------------------
 
 # check_same_on_all_nodes CHECK_ID KEY DIR
