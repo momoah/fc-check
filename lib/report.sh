@@ -251,14 +251,16 @@ write_report() {
 
     echo
     echo "== $CLUSTER: $overall   (action required $actions / needs attention $attention / observations $observations / manual pending $pending)"
+    md_to_html "$report" "$OUT/report.html" "Storage health check - $CLUSTER"
     echo "   report: $report"
+    echo "   html:   $OUT/report.html  (open in a browser, Print -> Save as PDF)"
     return "$exit_code"
 }
 
 
 write_fleet_summary() {
     local root=$1
-    local summary_file cluster overall actions attention observations manual_pending
+    local summary_file cluster overall actions attention observations manual_pending dir
     local fleet="$root/fleet-summary.md"
 
     {
@@ -271,9 +273,13 @@ write_fleet_summary() {
             cluster=""; overall=""; actions=""; attention=""; observations=""; manual_pending=""
             # shellcheck disable=SC1090
             source "$summary_file"
-            echo "| $cluster | **$overall** | $actions | $attention | $observations | $manual_pending | $(basename "$(dirname "$summary_file")")/report.md |"
+            dir=$(basename "$(dirname "$summary_file")")
+            echo "| $cluster | **$overall** | $actions | $attention | $observations | $manual_pending | [$dir/report.md]($dir/report.md) |"
         done
     } > "$fleet"
 
+    md_to_html "$fleet" "$root/fleet-summary.html" "Fleet storage health check"
     cat "$fleet"
+    echo
+    echo "html: $root/fleet-summary.html  (open in a browser, Print -> Save as PDF)"
 }

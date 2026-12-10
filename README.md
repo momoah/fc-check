@@ -23,7 +23,7 @@ Needs: `oc`, `jq`, bash. Settings live in `baseline.env`.
   it, and checks the disk paths on both nodes.
 - **manual**: path failover and guest-side checks, using the helper scripts in `manual/`.
 
-`./hc.sh --list` shows every check with its ID. `CHECKS.md` explains each check: what, why, and the commands used. `RUNBOOK.md` is the shortest full run. `TROUBLESHOOTING-*.md` covers known problems and fixes. New to Fibre Channel? Start with `FC-SAN-PRIMER.md`.
+`./hc.sh --list` shows every check with its ID. `CHECKS.md` explains each check: what, why, and the commands used. `RUNBOOK.md` is the shortest full run. `TROUBLESHOOTING-*.md` covers known problems and fixes. New to Fibre Channel? Start with `FC-SAN-PRIMER.md`. `EXTENDING.md` explains the structure and how to add checks. `AUTOMATION.md` covers scheduled runs across clusters.
 
 
 ## Usage
@@ -50,7 +50,7 @@ Other modes:
 
 - `./hc.sh --phases node-eval --out DIR` - re-score saved node results after editing `baseline.env` (no cluster access)
 - `./hc.sh --report-only --out DIR` - rebuild the report, e.g. after recording manual checks
-- `./hc.sh --fleet DIR` - one summary across several cluster reports in DIR
+- `./hc.sh --fleet DIR` - one summary across several cluster reports in DIR (`fleet-summary.md` and `fleet-summary.html`)
 
 
 ## Manual checks
@@ -79,6 +79,7 @@ migration.
 `reports/<cluster>-<date-time>/`
 
 - `report.md` - overall result, then: Action required (FAILs), Needs attention, Observations (usually benign), manual checks, all results
+- `report.html` - the same report as one self-contained page (no external files). Open it in a browser and use Print -> Save as PDF to get a PDF. `--report-only` rebuilds it.
 - `results.tsv` - every result as one line (opens in a spreadsheet)
 - `evidence/` - raw command output and logs, plus `baseline.env`: a copy of the expected values used for that run
 

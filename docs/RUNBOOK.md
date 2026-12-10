@@ -63,6 +63,7 @@ Change PASS/WARN/FAIL and the text to match what you actually saw.
 
 **Check**
 - `$D/report.md` shows the overall result, and no manual check reads `NOT RUN`.
+- For a PDF: open `$D/report.html` in a browser and use Print -> Save as PDF.
 - `oc get ns hc-storage-test` returns NotFound.
 
 ---

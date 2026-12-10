@@ -12,7 +12,8 @@
 #   vm          CREATES a test VM and live-migrates it                     checks/vm.sh
 #   node-eval   re-check saved node probes, no cluster access              checks/node.sh
 #
-# A report is always written at the end:  <out>/report.md
+# A report is always written at the end:  <out>/report.md and <out>/report.html
+# (report.html is self-contained; open it in a browser and Print -> Save as PDF)
 # Exit code: 0 PASS - 1 PASS WITH WARNINGS - 2 FAIL - 3 tool/usage error
 # =============================================================================
 set -o pipefail
@@ -24,6 +25,7 @@ source "$HC_DIR/lib/openshift.sh"
 source "$HC_DIR/lib/multipath.sh"
 source "$HC_DIR/lib/catalogue.sh"
 source "$HC_DIR/lib/report.sh"
+source "$HC_DIR/lib/report-html.sh"
 source "$HC_DIR/checks/node.sh"
 source "$HC_DIR/checks/cluster.sh"
 source "$HC_DIR/checks/functional.sh"
@@ -34,7 +36,7 @@ show_usage() {
     cat <<EOF
 Usage:
   $0 [options]                     run checks (default phases: node,cluster)
-  $0 --report-only --out DIR       rebuild report.md (e.g. after recording manual checks)
+  $0 --report-only --out DIR       rebuild report.md and report.html (e.g. after recording manual checks)
   $0 --fleet ROOT_DIR              combine ROOT_DIR/*/summary.txt into fleet-summary.md
   $0 --list                        list every check with its ID and description
 
